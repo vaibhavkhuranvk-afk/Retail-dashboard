@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retail Demand & Promotion Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <style>
+    :root{--bg:#0b0d10;--panel:#13171c;--panel2:#181d23;--line:#252b33;--text:#f3f5f7;--muted:#8d98a7;--accent:#72e0a8;--accent2:#7aa7ff;--warning:#ffb454;--danger:#ff6b6b;--radius:16px}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45}
+    button,input{font:inherit}.app{max-width:1440px;margin:auto;padding:28px}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:22px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-weight:750;font-size:11px;margin-bottom:8px}.title{font-size:clamp(24px,3vw,34px);line-height:1.12;margin:0;letter-spacing:-.035em}.subtitle{color:var(--muted);margin:8px 0 0;font-size:14px}.live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;white-space:nowrap;margin-top:6px}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+    .filters{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:12px;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:var(--radius);margin-bottom:16px;position:relative;z-index:5}.filter{min-width:0}.filter label,.section-label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.11em;font-weight:750;margin:0 0 7px 2px}.control{width:100%;height:40px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:0 12px;outline:none}.control:focus{border-color:#506078}.date-row{display:flex;align-items:center;gap:6px}.date-row input{min-width:0}.date-row span{color:var(--muted)}
+    .multi{position:relative}.multi-btn{text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.multi-btn span:last-child{color:var(--muted)}.menu{display:none;position:absolute;top:68px;left:0;right:0;background:#181d23;border:1px solid #303741;border-radius:12px;padding:8px;box-shadow:0 18px 50px #000a;z-index:20}.menu.open{display:block}.menu label{display:flex;align-items:center;gap:9px;padding:8px;border-radius:7px;color:var(--text);font-size:13px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer}.menu label:hover{background:#232a32}.menu input{accent-color:var(--accent)}
+    .segmented{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:40px;padding:3px}.segmented button{border:0;color:var(--muted);background:transparent;border-radius:7px;padding:0 14px;cursor:pointer}.segmented button.active{background:#2a323c;color:var(--text)}.reset{height:40px;align-self:end;border:1px solid #33404d;background:transparent;color:#c9d1db;border-radius:10px;padding:0 16px;cursor:pointer}.reset:hover{background:#20262e}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}.kpi{padding:18px;position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;right:-22px;top:-35px;width:90px;height:90px;background:var(--glow,var(--accent));filter:blur(55px);opacity:.18}.kpi-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}.icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1d242c;color:var(--accent)}.kpi-value{font-size:28px;letter-spacing:-.04em;font-weight:760;margin:16px 0 4px}.kpi-note{font-size:11px;color:var(--muted)}.kpi-note b{color:var(--accent);font-weight:650}
+    .grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(350px,1fr);gap:14px;margin-bottom:14px}.panel{padding:18px;min-width:0}.panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.panel-title{margin:0;font-size:15px;letter-spacing:-.01em}.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}.legend{display:flex;gap:12px;color:var(--muted);font-size:10px;align-items:center}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;cursor:pointer}.switch{position:relative;width:34px;height:19px}.switch input{opacity:0}.slider{position:absolute;inset:0;background:#303740;border-radius:20px;transition:.2s}.slider:before{content:"";position:absolute;width:13px;height:13px;left:3px;top:3px;border-radius:50%;background:#9aa3ad;transition:.2s}.switch input:checked+.slider{background:#285b48}.switch input:checked+.slider:before{transform:translateX(15px);background:var(--accent)}.chart-wrap{height:290px;position:relative}.chart-wrap.small{height:250px}
+    .month-range{display:flex;gap:5px;align-items:center}.month-range select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;height:32px;padding:0 6px;font-size:11px}.month-range span{font-size:10px;color:var(--muted)}
+    .bottom{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.full{grid-column:1/-1}.table-scroll{overflow:auto}.heat,.reorder{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}.heat th,.reorder th{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.07em;text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.heat th:first-child,.reorder th:first-child{text-align:left}.heat td{padding:0;border-bottom:5px solid var(--panel);border-right:5px solid var(--panel);height:38px;text-align:center;border-radius:6px;font-weight:700}.heat td:first-child{text-align:left;background:transparent!important;color:#dbe1e8;font-weight:600;min-width:92px}.reorder td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.reorder td:first-child{text-align:left}.reorder tr:last-child td{border-bottom:0}.status{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.status.low{color:#ff9b9b;background:#4b2228}.status.ok{color:#8de6b7;background:#17382c}.low-row{background:linear-gradient(90deg,transparent,#ff606008)}
+    .suggestions{display:grid;gap:10px}.suggestion{display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:center;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px}.rank{width:30px;height:30px;display:grid;place-items:center;background:#242b34;border-radius:8px;color:var(--accent);font-size:11px;font-weight:800}.s-title{font-size:12px;font-weight:650}.s-detail{color:var(--muted);font-size:10px;margin-top:2px}.score{text-align:right}.score b{font-size:13px}.score span{display:block;color:var(--muted);font-size:9px}.empty{color:var(--muted);padding:24px;text-align:center}.footer{color:#5f6a78;font-size:10px;margin-top:16px;text-align:right}
+    .live-shell{margin-bottom:14px}.live-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.live-btn{border:0;background:var(--accent);color:#07120d;height:34px;padding:0 13px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer}.live-btn.paused{background:#303842;color:#e4e9ef}.mode-badge{display:inline-flex;gap:7px;align-items:center;color:var(--accent);background:#18352b;border:1px solid #285642;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:750}.mode-badge.remote{color:#9ebaff;background:#1b2943;border-color:#304e80}.mode-badge.error{color:#ff9b9b;background:#402128;border-color:#6b333d}.live-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.75fr);gap:14px}.live-grid>*{min-width:0}.live-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}.mini{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;min-width:0}.mini span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}.mini b{display:block;font-size:18px;margin-top:5px}.feed{display:grid;gap:7px;max-height:284px;overflow:auto}.feed-item{display:grid;grid-template-columns:8px 1fr auto;gap:9px;align-items:center;padding:9px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;font-size:10px}.feed-item i{width:7px;height:7px;border-radius:50%}.feed-item small{display:block;color:var(--muted);font-size:9px}.inventory-live{width:100%;border-collapse:collapse;font-size:10px;margin-top:12px}.inventory-live th,.inventory-live td{padding:8px;border-bottom:1px solid var(--line);text-align:right}.inventory-live th:first-child,.inventory-live td:first-child{text-align:left}.inventory-live th{color:var(--muted);text-transform:uppercase;font-size:8px;letter-spacing:.07em}.stock-bar{height:4px;background:#2b323a;border-radius:4px;overflow:hidden;margin-top:4px}.stock-bar i{display:block;height:100%;background:var(--accent)}.stock-bar i.low{background:var(--danger)}.connection{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.connection input{height:34px;background:#0f1317;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:0 10px;font-size:10px;min-width:0}.connection button{height:34px;border:1px solid #3b4e69;background:#202c3c;color:#b8cdf3;border-radius:8px;padding:0 12px;font-size:10px;cursor:pointer}.connection-note{grid-column:1/-1;color:var(--muted);font-size:9px}.pulse{animation:pulse .45s ease}@keyframes pulse{50%{background:#244536}}
+    @media(max-width:980px){.filters{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.grid,.bottom,.live-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+    @media(max-width:768px){.app{padding:18px}.topbar{display:block}.live{margin-top:14px}.filters{grid-template-columns:1fr}.kpis,.live-metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.chart-wrap{height:270px}.panel-header{align-items:flex-start;flex-direction:column}.menu{top:68px}.connection{grid-template-columns:1fr}.connection-note{grid-column:auto}.footer{text-align:left}}
+    @media(max-width:480px){.kpis{grid-template-columns:1fr}.date-row{flex-wrap:wrap}.date-row span{display:none}.date-row input{width:100%}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar"><div><div class="eyebrow">Meridian Retail / Intelligence</div><h1 class="title">Demand & Promotion Command Center</h1><p class="subtitle">Live retail operations, inventory risk, and campaign timing at a glance.</p></div><div class="live"><span class="dot"></span> <span id="headerStatus">Real-time simulator active</span></div></header>
+
+  <section class="filters" aria-label="Dashboard filters">
+    <div class="filter multi"><label>Categories</label><button class="control multi-btn" id="categoryButton" aria-expanded="false"><span id="categoryLabel">All 5 categories</span><span>⌄</span></button><div class="menu" id="categoryMenu"></div></div>
+    <div class="filter"><label>Date range</label><div class="date-row"><input class="control" id="dateStart" type="date"><span>—</span><input class="control" id="dateEnd" type="date"></div></div>
+    <div class="filter"><label>Promotion</label><div class="segmented" id="promoFilter"><button class="active" data-value="all">All</button><button data-value="yes">Promo</button><button data-value="no">Regular</button></div></div>
+    <button class="reset" id="resetFilters">Reset</button>
+  </section>
+
+  <section class="kpis">
+    <article class="card kpi"><div class="kpi-head"><span>Total revenue</span><span class="icon">$</span></div><div class="kpi-value" id="totalRevenue">—</div><div class="kpi-note"><b id="revenueChange">—</b> vs first half of range</div></article>
+    <article class="card kpi" style="--glow:#7aa7ff"><div class="kpi-head"><span>Avg weekly units sold</span><span class="icon" style="color:#7aa7ff">↗</span></div><div class="kpi-value" id="avgUnits">—</div><div class="kpi-note">Across <b id="activeCategories">—</b> active categories</div></article>
+    <article class="card kpi" style="--glow:#ffb454"><div class="kpi-head"><span>Promotion lift</span><span class="icon" style="color:#ffb454">%</span></div><div class="kpi-value" id="promoLift">—</div><div class="kpi-note">Promo vs non-promo weekly demand</div></article>
+    <article class="card kpi" style="--glow:#ff6b6b"><div class="kpi-head"><span>Out-of-stock events</span><span class="icon" style="color:#ff6b6b">!</span></div><div class="kpi-value" id="stockouts">—</div><div class="kpi-note"><b id="stockoutRate" style="color:#ff8a8a">—</b> of filtered records</div></article>
+  </section>
+
+  <section class="panel live-shell" id="liveSection">
+    <div class="panel-header"><div><h2 class="panel-title">Live retail operations</h2><div class="panel-sub">Streaming POS activity and inventory movement</div></div><div class="live-toolbar"><span class="mode-badge" id="modeBadge">● Simulated live</span><select class="control" id="speedSelect" style="width:auto;height:34px;font-size:10px"><option value="5000">5 sec</option><option value="3000" selected>3 sec</option><option value="1000">1 sec</option></select><button class="live-btn" id="simulationButton">Pause stream</button></div></div>
+    <div class="live-metrics"><div class="mini"><span>Transactions</span><b id="liveTransactions">0</b></div><div class="mini"><span>Live revenue</span><b id="liveRevenue">$0</b></div><div class="mini"><span>Units / min</span><b id="liveVelocity">0</b></div><div class="mini"><span>Low-stock alerts</span><b id="liveAlerts">0</b></div></div>
+    <div class="live-grid">
+      <div><div class="chart-wrap small"><canvas id="liveChart"></canvas></div><table class="inventory-live" id="liveInventory"></table></div>
+      <div><div class="section-label">Latest transactions</div><div class="feed" id="transactionFeed"></div></div>
+    </div>
+    <div class="connection"><input id="supabaseUrl" type="url" placeholder="Supabase project URL"><input id="supabaseKey" type="password" placeholder="Publishable key (sb_publishable_…)"><button id="connectSupabase">Connect Supabase</button><div class="connection-note">Only use a publishable key here. Never paste a secret or service_role key into the dashboard.</div></div>
+  </section>
+
+  <section class="grid">
+    <article class="panel"><div class="panel-header"><div><h2 class="panel-title">Weekly sales trend</h2><div class="panel-sub">Units sold across selected categories</div></div><label class="toggle"><span class="switch"><input type="checkbox" id="promoBands" checked><span class="slider"></span></span> Show promotion periods</label></div><div class="chart-wrap"><canvas id="lineChart"></canvas></div></article>
+    <article class="panel"><div class="panel-header"><div><h2 class="panel-title">Category sales</h2><div class="panel-sub">Revenue contribution by category</div></div><div class="month-range"><select id="monthStart"></select><span>to</span><select id="monthEnd"></select></div></div><div class="chart-wrap small"><canvas id="barChart"></canvas></div></article>
+  </section>
+
+  <section class="bottom">
+    <article class="panel full"><div class="panel-header"><div><h2 class="panel-title">Seasonality index</h2><div class="panel-sub">Relative demand by month · 1.00 is baseline</div></div><div class="legend"><span><i style="background:#263139"></i>Low</span><span><i style="background:#72e0a8"></i>High</span></div></div><div class="table-scroll"><table class="heat" id="heatmap"></table></div></article>
+    <article class="panel"><div class="panel-header"><div><h2 class="panel-title">Reorder recommendations</h2><div class="panel-sub">Reorder = 2× avg weekly sales + safety stock</div></div></div><div class="table-scroll"><table class="reorder" id="reorderTable"></table></div></article>
+    <article class="panel"><div class="panel-header"><div><h2 class="panel-title">Campaign timing suggestions</h2><div class="panel-sub">Top seasonal windows for selected categories</div></div></div><div class="suggestions" id="suggestions"></div></article>
+  </section>
+  <div class="footer">Historical analysis uses synthetic planning data · Live mode is clearly labelled simulated or Supabase-connected</div>
+</main>
+
+<script>
+const categories=['Electronics','Apparel','Food','Household','Sports'];
+const DEFAULT_SUPABASE_URL='https://cfcmmrcfnyiovqaxoaxu.supabase.co';
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY='sb_publishable_6hLEhD1fAyBFdUSEELiZiQ_dnqErv2s';
+const colors={Electronics:'#7aa7ff',Apparel:'#c18cff',Food:'#72e0a8',Household:'#ffb454',Sports:'#ff7c8d'};
+const prices={Electronics:310,Apparel:58,Food:14,Household:42,Sports:88};
+const base={Electronics:105,Apparel:185,Food:460,Household:230,Sports:145};
+const safety={Electronics:38,Apparel:70,Food:140,Household:82,Sports:54};
+const seasonality={
+ Electronics:[.92,.88,.90,.94,.96,.98,1.02,1.04,1.08,1.18,1.42,1.55],
+ Apparel:[.82,.91,1.04,1.08,1.02,.96,.90,.94,1.09,1.20,1.38,1.46],
+ Food:[.98,.96,1.00,1.04,1.02,.98,.96,.98,1.00,1.03,1.08,1.25],
+ Household:[1.12,1.10,1.08,1.02,.98,.94,.92,.96,1.02,1.06,1.12,1.18],
+ Sports:[.96,1.02,1.18,1.26,1.20,1.08,1.04,1.10,1.16,1.08,.96,.92]
+};
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const startDate=new Date('2025-01-06T00:00:00');
+const data=[];
+for(let w=0;w<52;w++){
+ const date=new Date(startDate); date.setDate(date.getDate()+w*7); const m=date.getMonth();
+ categories.forEach((cat,ci)=>{
+   const promo=((w+ci*3)%11===0)||((m===10||m===11)&&((w+ci)%4===0));
+   const noise=1+Math.sin((w+1)*(ci+2)*1.37)*.065;
+   const units=Math.round(base[cat]*seasonality[cat][m]*noise*(promo?1.28+ci*.012:1));
+   let stock=Math.round(base[cat]*(1.15+((w*7+ci*13)%12)/10));
+   if((w+ci*5)%17===0) stock=Math.round(units*.22);
+   data.push({date:new Date(date),category:cat,promo,season:seasonality[cat][m],units,price:prices[cat],revenue:units*prices[cat],stock,stockout:stock<units*.3});
+ });
+}
+
+const state={cats:new Set(categories),start:new Date(data[0].date),end:new Date(data[data.length-1].date),promo:'all',monthStart:0,monthEnd:11,bands:true};
+const fmtMoney=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v).toLocaleString();
+const iso=d=>d.toISOString().slice(0,10);
+const filtered=()=>data.filter(d=>state.cats.has(d.category)&&d.date>=state.start&&d.date<=state.end&&(state.promo==='all'||d.promo===(state.promo==='yes')));
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+const group=(arr,key,val)=>arr.reduce((o,d)=>{const k=key(d);o[k]=(o[k]||0)+val(d);return o},{});
+
+const promotionBands={id:'promotionBands',beforeDatasetsDraw(chart,args,opts){if(!opts.show)return;const {ctx,chartArea:{top,bottom},scales:{x}}=chart;ctx.save();ctx.fillStyle='rgba(114,224,168,.075)';const items=chart.data._promos||[];items.forEach((p,i)=>{if(!p)return;const px=x.getPixelForValue(i);const next=i<items.length-1?x.getPixelForValue(i+1):px+(i?px-x.getPixelForValue(i-1):10);ctx.fillRect(px-(next-px)/2,top,next-px,bottom-top)});ctx.restore()}};
+Chart.register(promotionBands);
+Chart.defaults.color='#8d98a7';Chart.defaults.borderColor='rgba(255,255,255,.06)';Chart.defaults.font.family='Inter, system-ui, sans-serif';
+const tooltip={backgroundColor:'#222831',titleColor:'#fff',bodyColor:'#cbd2db',borderColor:'#39424e',borderWidth:1,padding:11,cornerRadius:8,displayColors:true};
+const lineChart=new Chart(document.getElementById('lineChart'),{type:'line',data:{labels:[],datasets:[]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip,promotionBands:{show:true}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:9,maxRotation:0,font:{size:10}}},y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'rgba(255,255,255,.055)'}}},elements:{point:{radius:0,hoverRadius:5},line:{tension:.32,borderWidth:2}}}});
+const barChart=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderRadius:7,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{...tooltip,callbacks:{label:c=>' '+fmtMoney(c.raw)}}},scales:{x:{beginAtZero:true,ticks:{font:{size:9},callback:v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+v/1000+'K'},grid:{color:'rgba(255,255,255,.055)'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+const liveChart=new Chart(document.getElementById('liveChart'),{type:'line',data:{labels:[],datasets:[{label:'Transaction revenue',data:[],borderColor:'#72e0a8',backgroundColor:'rgba(114,224,168,.12)',fill:true,tension:.35,borderWidth:2,pointRadius:2,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},plugins:{legend:{display:false},tooltip:{...tooltip,callbacks:{label:c=>' '+fmtMoney(c.raw)}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:9}}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.055)'},ticks:{font:{size:9},callback:v=>'$'+v}}}}});
+let liveLog=[];
+let liveInventoryState=Object.fromEntries(categories.map(c=>[c,{category:c,current_stock:Math.round(base[c]*5.2),safety_stock:safety[c],reorder_level:Math.round(base[c]*2+safety[c])}]));
+let liveTimer=null,simulationRunning=true,supabaseClient=null,realtimeChannel=null,liveMode='simulated';
+const liveEls={transactions:document.getElementById('liveTransactions'),revenue:document.getElementById('liveRevenue'),velocity:document.getElementById('liveVelocity'),alerts:document.getElementById('liveAlerts'),feed:document.getElementById('transactionFeed'),inventory:document.getElementById('liveInventory'),badge:document.getElementById('modeBadge'),button:document.getElementById('simulationButton'),speed:document.getElementById('speedSelect'),header:document.getElementById('headerStatus')};
+
+function generateLocalTransaction(){
+ const cat=categories[Math.floor(Math.random()*categories.length)],promo=Math.random()<.24;
+ const units=cat==='Food'?Math.ceil(Math.random()*7):Math.ceil(Math.random()*4),unitPrice=prices[cat]*(promo?.88:1);
+ if(liveInventoryState[cat].current_stock<units)liveInventoryState[cat].current_stock+=Math.round(base[cat]*4);
+ liveInventoryState[cat].current_stock-=units;
+ receiveLiveTransaction({id:'SIM-'+String(Date.now()).slice(-7),occurred_at:new Date().toISOString(),category:cat,units,unit_price:unitPrice,revenue:units*unitPrice,promotion:promo,channel:['In-store','Click & collect','Delivery'][Math.floor(Math.random()*3)]});
+}
+function receiveLiveTransaction(tx){
+ tx.units=Number(tx.units);tx.revenue=Number(tx.revenue);tx.unit_price=Number(tx.unit_price);liveLog.unshift(tx);liveLog=liveLog.slice(0,80);renderLive();
+ const shell=document.getElementById('liveSection');shell.classList.remove('pulse');void shell.offsetWidth;shell.classList.add('pulse');
+}
+function renderLive(){
+ const visible=liveLog.filter(t=>state.cats.has(t.category)),revenue=visible.reduce((s,t)=>s+t.revenue,0),cutoff=Date.now()-60000,velocity=visible.filter(t=>new Date(t.occurred_at).getTime()>=cutoff).reduce((s,t)=>s+t.units,0);
+ const inventory=[...state.cats].map(c=>liveInventoryState[c]).filter(Boolean),alerts=inventory.filter(x=>x.current_stock<x.reorder_level).length;
+ liveEls.transactions.textContent=visible.length;liveEls.revenue.textContent=fmtMoney(revenue);liveEls.velocity.textContent=velocity;liveEls.alerts.textContent=alerts;
+ const series=visible.slice(0,20).reverse();liveChart.data.labels=series.map(t=>new Date(t.occurred_at).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));liveChart.data.datasets[0].data=series.map(t=>t.revenue);liveChart.update();
+ liveEls.feed.innerHTML=visible.length?visible.slice(0,12).map(t=>`<div class="feed-item"><i style="background:${colors[t.category]||'#72e0a8'}"></i><div><b>${t.category} · ${t.units} unit${t.units===1?'':'s'}</b><small>${new Date(t.occurred_at).toLocaleTimeString('en-AU')} · ${t.channel||'POS'}${t.promotion?' · Promotion':''}</small></div><b>${fmtMoney(t.revenue)}</b></div>`).join(''):'<div class="empty">Waiting for the first transaction…</div>';
+ liveEls.inventory.innerHTML='<thead><tr><th>Category</th><th>Current</th><th>Reorder level</th><th>Status</th></tr></thead><tbody>'+inventory.map(x=>{const low=x.current_stock<x.reorder_level,pct=Math.max(3,Math.min(100,x.current_stock/(x.reorder_level*1.7)*100));return `<tr><td>${x.category}<div class="stock-bar"><i class="${low?'low':''}" style="width:${pct}%"></i></div></td><td>${x.current_stock.toLocaleString()}</td><td>${x.reorder_level.toLocaleString()}</td><td><span class="status ${low?'low':'ok'}">${low?'Reorder':'Healthy'}</span></td></tr>`}).join('')+'</tbody>';
+}
+function startLocalSimulation(){
+ if(liveTimer)clearInterval(liveTimer);liveMode='simulated';simulationRunning=true;liveEls.button.textContent='Pause stream';liveEls.button.classList.remove('paused');liveEls.badge.className='mode-badge';liveEls.badge.textContent='● Simulated live';liveEls.header.textContent='Real-time simulator active';generateLocalTransaction();liveTimer=setInterval(generateLocalTransaction,Number(liveEls.speed.value));
+}
+function pauseSimulation(){clearInterval(liveTimer);liveTimer=null;simulationRunning=false;liveEls.button.textContent='Resume stream';liveEls.button.classList.add('paused');liveEls.header.textContent='Live stream paused'}
+async function connectToSupabase(){
+ const url=document.getElementById('supabaseUrl').value.trim(),key=document.getElementById('supabaseKey').value.trim(),connectBtn=document.getElementById('connectSupabase');
+ if(!url||!key){liveEls.badge.className='mode-badge error';liveEls.badge.textContent='● Add URL and key';return}
+ try{
+   connectBtn.textContent='Connecting…';pauseSimulation();if(realtimeChannel&&supabaseClient)await supabaseClient.removeChannel(realtimeChannel);
+   supabaseClient=window.supabase.createClient(url,key);const [{data:productsData,error:productsError},{data:transactionsData,error:transactionsError}]=await Promise.all([supabaseClient.from('products').select('id,category,current_stock,safety_stock,reorder_level').order('category'),supabaseClient.from('transactions').select('id,occurred_at,category,units,unit_price,revenue,promotion,channel').order('occurred_at',{ascending:false}).limit(80)]);
+   if(productsError)throw productsError;if(transactionsError)throw transactionsError;
+   productsData.forEach(p=>liveInventoryState[p.category]={...p,current_stock:Number(p.current_stock),safety_stock:Number(p.safety_stock),reorder_level:Number(p.reorder_level)});liveLog=transactionsData.map(t=>({...t,revenue:Number(t.revenue),unit_price:Number(t.unit_price)}));renderLive();
+   realtimeChannel=supabaseClient.channel('retail-operations').on('postgres_changes',{event:'INSERT',schema:'public',table:'transactions'},p=>receiveLiveTransaction(p.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'products'},p=>{const x=p.new;liveInventoryState[x.category]={...x,current_stock:Number(x.current_stock),safety_stock:Number(x.safety_stock),reorder_level:Number(x.reorder_level)};renderLive()}).subscribe(status=>{if(status==='SUBSCRIBED'){liveMode='supabase';liveEls.badge.className='mode-badge remote';liveEls.badge.textContent='● Supabase live';liveEls.header.textContent='Connected to Supabase Realtime';connectBtn.textContent='Connected'}});
+   localStorage.setItem('retailSupabaseUrl',url);localStorage.setItem('retailSupabaseKey',key);
+ }catch(err){console.error('Supabase connection failed:',err);liveEls.badge.className='mode-badge error';liveEls.badge.textContent='● Connection failed';liveEls.header.textContent='Supabase connection failed';connectBtn.textContent='Try again'}
+}
+
+function update(){
+ const rows=filtered(); updateKpis(rows); updateLine(rows); updateBar(rows); updateHeatmap(); updateReorder(rows); updateSuggestions();renderLive();
+}
+function updateKpis(rows){
+ const rev=rows.reduce((s,d)=>s+d.revenue,0);const weeks=new Set(rows.map(d=>iso(d.date))).size;const units=rows.reduce((s,d)=>s+d.units,0);
+ const ordered=[...new Set(rows.map(d=>iso(d.date)))].sort();const half=ordered[Math.floor(ordered.length/2)]||'';const a=rows.filter(d=>iso(d.date)<half).reduce((s,d)=>s+d.revenue,0);const b=rows.filter(d=>iso(d.date)>=half).reduce((s,d)=>s+d.revenue,0);const change=a?((b/a-1)*100):0;
+ const p=rows.filter(d=>d.promo),n=rows.filter(d=>!d.promo);const pa=p.length?p.reduce((s,d)=>s+d.units/base[d.category],0)/p.length:0;const na=n.length?n.reduce((s,d)=>s+d.units/base[d.category],0)/n.length:0;const lift=na?((pa/na-1)*100):0;const outs=rows.filter(d=>d.stockout).length;
+ document.getElementById('totalRevenue').textContent=fmtMoney(rev);document.getElementById('revenueChange').textContent=(change>=0?'+':'')+change.toFixed(1)+'%';document.getElementById('avgUnits').textContent=weeks?Math.round(units/weeks).toLocaleString():'0';document.getElementById('activeCategories').textContent=state.cats.size;document.getElementById('promoLift').textContent=(lift>=0?'+':'')+lift.toFixed(1)+'%';document.getElementById('stockouts').textContent=outs;document.getElementById('stockoutRate').textContent=(rows.length?outs/rows.length*100:0).toFixed(1)+'%';
+}
+function updateLine(rows){
+ const dates=[...new Set(rows.map(d=>iso(d.date)))].sort();lineChart.data.labels=dates.map(x=>new Date(x+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}));
+ lineChart.data.datasets=[...state.cats].map(cat=>{const map=group(rows.filter(d=>d.category===cat),d=>iso(d.date),d=>d.units);return{label:cat,data:dates.map(x=>map[x]||null),borderColor:colors[cat],backgroundColor:rgba(colors[cat],.12),spanGaps:true}});
+ lineChart.data._promos=dates.map(dt=>rows.some(d=>iso(d.date)===dt&&d.promo));lineChart.options.plugins.promotionBands.show=state.bands;lineChart.options.plugins.legend.display=state.cats.size>1;lineChart.options.plugins.legend.labels={boxWidth:8,boxHeight:8,usePointStyle:true,pointStyle:'circle',font:{size:10}};lineChart.update();
+}
+function updateBar(rows){
+ const r=rows.filter(d=>d.date.getMonth()>=state.monthStart&&d.date.getMonth()<=state.monthEnd);const sums=group(r,d=>d.category,d=>d.revenue);const cats=[...state.cats];barChart.data.labels=cats;barChart.data.datasets[0].data=cats.map(c=>sums[c]||0);barChart.data.datasets[0].backgroundColor=cats.map(c=>rgba(colors[c],.78));barChart.update();
+}
+function updateHeatmap(){
+ const cats=[...state.cats],table=document.getElementById('heatmap');table.innerHTML='<thead><tr><th>Category</th>'+months.map(m=>`<th>${m}</th>`).join('')+'</tr></thead><tbody>'+cats.map(cat=>'<tr><td>'+cat+'</td>'+seasonality[cat].map(v=>{const t=Math.max(0,Math.min(1,(v-.8)/.75));return `<td title="${cat} · Seasonality ${v.toFixed(2)}" style="background:rgba(114,224,168,${.08+t*.78});color:${t>.53?'#07120d':'#cbd4dc'}">${v.toFixed(2)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ if(!cats.length)table.innerHTML='<tbody><tr><td class="empty">Select a category to view seasonality.</td></tr></tbody>';
+}
+function updateReorder(rows){
+ const table=document.getElementById('reorderTable');const cats=[...state.cats];const body=cats.map(cat=>{const cr=rows.filter(d=>d.category===cat);const avg=cr.length?cr.reduce((s,d)=>s+d.units,0)/new Set(cr.map(d=>iso(d.date))).size:0;const reorder=Math.round(avg*2+safety[cat]);const current=cr.length?cr[cr.length-1].stock:0;const low=current<reorder;return `<tr class="${low?'low-row':''}"><td>${cat}</td><td>${Math.round(avg).toLocaleString()}</td><td>${safety[cat]}</td><td>${current.toLocaleString()}</td><td>${reorder.toLocaleString()}</td><td><span class="status ${low?'low':'ok'}">${low?'● Reorder':'● Healthy'}</span></td></tr>`}).join('');
+ table.innerHTML='<thead><tr><th>Category</th><th>Avg / wk</th><th>Safety</th><th>Stock</th><th>Reorder at</th><th>Status</th></tr></thead><tbody>'+body+'</tbody>';
+ if(!cats.length)table.innerHTML='<tbody><tr><td class="empty">No categories selected.</td></tr></tbody>';
+}
+function updateSuggestions(){
+ const options=[];[...state.cats].forEach(cat=>seasonality[cat].forEach((v,m)=>options.push({cat,m,v})));options.sort((a,b)=>b.v-a.v);const chosen=[];for(const o of options){if(!chosen.some(x=>x.cat===o.cat&&Math.abs(x.m-o.m)<2)){chosen.push(o);if(chosen.length===3)break}}
+ document.getElementById('suggestions').innerHTML=chosen.length?chosen.map((o,i)=>`<div class="suggestion"><div class="rank">0${i+1}</div><div><div class="s-title">${o.cat} · ${months[o.m]} campaign</div><div class="s-detail">Launch in ${o.m===0?'late Dec':months[o.m-1]} to capture peak intent</div></div><div class="score"><b>${o.v.toFixed(2)}</b><span>index</span></div></div>`).join(''):'<div class="empty">Select categories to generate campaign windows.</div>';
+}
+
+const menu=document.getElementById('categoryMenu');
+const dateStart=document.getElementById('dateStart'),dateEnd=document.getElementById('dateEnd');
+const promoBands=document.getElementById('promoBands'),monthStart=document.getElementById('monthStart'),monthEnd=document.getElementById('monthEnd');
+const resetFilters=document.getElementById('resetFilters'),categoryLabel=document.getElementById('categoryLabel');
+menu.innerHTML=categories.map(c=>`<label><input type="checkbox" value="${c}" checked> <span style="color:${colors[c]}">●</span>${c}</label>`).join('');
+document.getElementById('categoryButton').onclick=e=>{e.stopPropagation();menu.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',menu.classList.contains('open'))};document.addEventListener('click',()=>menu.classList.remove('open'));menu.onclick=e=>e.stopPropagation();
+menu.querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?state.cats.add(i.value):state.cats.delete(i.value);document.getElementById('categoryLabel').textContent=state.cats.size===5?'All 5 categories':state.cats.size?`${state.cats.size} categories selected`:'No categories';update()});
+const minDate=iso(data[0].date),maxDate=iso(data[data.length-1].date);dateStart.min=minDate;dateStart.max=maxDate;dateEnd.min=minDate;dateEnd.max=maxDate;dateStart.value=minDate;dateEnd.value=maxDate;
+dateStart.onchange=()=>{state.start=new Date(dateStart.value+'T00:00:00');if(state.start>state.end){state.end=new Date(state.start);dateEnd.value=dateStart.value}update()};dateEnd.onchange=()=>{state.end=new Date(dateEnd.value+'T23:59:59');if(state.end<state.start){state.start=new Date(dateEnd.value+'T00:00:00');dateStart.value=dateEnd.value}update()};
+document.querySelectorAll('#promoFilter button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#promoFilter button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.promo=b.dataset.value;update()});
+promoBands.onchange=()=>{state.bands=promoBands.checked;updateLine(filtered())};
+months.forEach((m,i)=>{monthStart.add(new Option(m,i));monthEnd.add(new Option(m,i))});monthStart.value=0;monthEnd.value=11;monthStart.onchange=()=>{state.monthStart=+monthStart.value;if(state.monthStart>state.monthEnd){state.monthEnd=state.monthStart;monthEnd.value=state.monthEnd}updateBar(filtered())};monthEnd.onchange=()=>{state.monthEnd=+monthEnd.value;if(state.monthEnd<state.monthStart){state.monthStart=state.monthEnd;monthStart.value=state.monthStart}updateBar(filtered())};
+resetFilters.onclick=()=>{state.cats=new Set(categories);state.start=new Date(data[0].date);state.end=new Date(data[data.length-1].date);state.promo='all';state.monthStart=0;state.monthEnd=11;state.bands=true;menu.querySelectorAll('input').forEach(i=>i.checked=true);categoryLabel.textContent='All 5 categories';dateStart.value=minDate;dateEnd.value=maxDate;monthStart.value=0;monthEnd.value=11;promoBands.checked=true;document.querySelectorAll('#promoFilter button').forEach(b=>b.classList.toggle('active',b.dataset.value==='all'));update()};
+liveEls.button.onclick=()=>{if(liveMode==='supabase'){liveEls.header.textContent='Supabase controls the remote stream';return}simulationRunning?pauseSimulation():startLocalSimulation()};
+liveEls.speed.onchange=()=>{if(liveMode==='simulated'&&simulationRunning)startLocalSimulation()};
+document.getElementById('connectSupabase').onclick=connectToSupabase;
+document.getElementById('supabaseUrl').value=localStorage.getItem('retailSupabaseUrl')||DEFAULT_SUPABASE_URL;
+document.getElementById('supabaseKey').value=localStorage.getItem('retailSupabaseKey')||DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+update();
+connectToSupabase();
+</script>
+</body>
+</html>
